@@ -38,7 +38,16 @@ public static class CodyFactory
         {
             screen = launchScreenHost ? CreateScreen() : WaitForScreen();
             video = new VideoDevice();
-            audio = new SoundInterfaceDevice(new DCBlockingAudioOutput(new SDLAudioOutput()));
+
+            IAudioOutput output = new SDLAudioOutput();
+
+            // Local only: record to WAV if CODYNET_RECORD_WAV is set
+            string? wavPath = Environment.GetEnvironmentVariable("CODYNET_RECORD_WAV");
+            if (!string.IsNullOrWhiteSpace(wavPath))
+                output = new WavAudioOutput(wavPath, 16000, output);
+
+            audio = new SoundInterfaceDevice(new DCBlockingAudioOutput(output));
+            //audio = new SoundInterfaceDevice(new DCBlockingAudioOutput(new SDLAudioOutput()));
         }
 
         Cody cody = new(options, video, screen, audio);
