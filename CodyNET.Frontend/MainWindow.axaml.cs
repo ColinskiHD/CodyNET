@@ -174,9 +174,19 @@ public partial class MainWindow : Window
         {
             if (Scope1.Samples == null)
             {
-                Scope1.Samples = FrontendHostBridge.Sound?.ScopeSamples;
+                Scope1.Samples = FrontendHostBridge.Sound?.ScopeSamples[0];
+            }
+            if (Scope2.Samples == null)
+            {
+                Scope2.Samples = FrontendHostBridge.Sound?.ScopeSamples[1];
+            }
+            if (Scope3.Samples == null)
+            {
+                Scope3.Samples = FrontendHostBridge.Sound?.ScopeSamples[2];
             }
             Scope1.InvalidateVisual();
+            Scope2.InvalidateVisual();
+            Scope3.InvalidateVisual();
         };
     }
 

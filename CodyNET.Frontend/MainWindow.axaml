@@ -373,7 +373,11 @@
                                 <TextBlock Classes="panel-header-text" Text="Voices" />
                             </Border>
                         </TabItem.Header>
-                        <controls:OscilloscopeControl x:Name="Scope1" Height="150" Margin="10" />
+                        <Grid RowDefinitions="*,*,*" RowSpacing="20" Margin="10,10,10,160">
+                            <controls:OscilloscopeControl x:Name="Scope1" Grid.Row="0" />
+                            <controls:OscilloscopeControl x:Name="Scope2" Grid.Row="1" />
+                            <controls:OscilloscopeControl x:Name="Scope3" Grid.Row="2" />
+                        </Grid>
                     </TabItem>
                 </TabControl>
             </Border>
