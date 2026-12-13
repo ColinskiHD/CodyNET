@@ -38,7 +38,9 @@ public static class CodyFactory
         {
             screen = launchScreenHost ? CreateScreen() : WaitForScreen();
             video = new VideoDevice();
-            audio = new SoundInterfaceDevice(new DCBlockingAudioOutput(new SDLAudioOutput()));
+            var sound = new SoundInterfaceDevice(new DCBlockingAudioOutput(new SDLAudioOutput()));
+            audio = sound;
+            FrontendHostBridge.Sound = sound; // for the oscilloscope
         }
 
         Cody cody = new(options, video, screen, audio);

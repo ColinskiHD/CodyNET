@@ -32,6 +32,14 @@ public class SoundInterfaceDevice : IAudioDevice
 
     private ushort VolumeControl => _soundMemory[VOLUME_REGISTER];
 
+    public const int ScopeSize = 320; // 20 ms
+    public short[][] ScopeSamples { get; } = [
+        new short[ScopeSize], // voice 1
+        new short[ScopeSize], // voice 2
+        new short[ScopeSize]  // voice 3
+    ];
+    private int _scopeIndex;
+
     public SoundInterfaceDevice(IAudioOutput? audioOutput = null)
     {
         _audioOutput = audioOutput;
@@ -77,11 +85,20 @@ public class SoundInterfaceDevice : IAudioDevice
     {
         _noiseGenerator.Step();
         StepVoices();
+        UpdateScope();
         _soundMemory[VOICE3_OSC] = (byte)(_voices[2].Wave >> 8);
         _soundMemory[VOICE3_ENV] = (byte)(_voices[2].Envelope >> 8);
         short sample = _mixer.Step(_voices[0].Output, _voices[1].Output, _voices[2].Output, VolumeControl);
 
         _audioOutput?.RenderSample(sample);
+    }
+    private void UpdateScope()
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            ScopeSamples[i][_scopeIndex] = (short)(((_voices[i].Wave - 0x8000) * _voices[i].Envelope) >> 16);
+        }
+        _scopeIndex = (_scopeIndex + 1) % ScopeSize;
     }
     private void StepVoices()
     {

@@ -367,6 +367,21 @@
                             </Border>
                         </Grid>
                     </TabItem>
+                    <TabItem>
+                        <TabItem.Header>
+                            <Border Classes="panel-header">
+                                <TextBlock Classes="panel-header-text" Text="Voices" />
+                            </Border>
+                        </TabItem.Header>
+                        <Grid RowDefinitions="Auto,*,Auto,*,Auto,*" RowSpacing="10" Margin="10,10,10,160">
+                            <TextBlock Grid.Row="0" Classes="section-title" Text="VOICE 1" />
+                            <controls:OscilloscopeControl x:Name="Scope1" Grid.Row="1" />
+                            <TextBlock Grid.Row="2" Classes="section-title" Text="VOICE 2" />
+                            <controls:OscilloscopeControl x:Name="Scope2" Grid.Row="3" />
+                            <TextBlock Grid.Row="4" Classes="section-title" Text="VOICE 3" />
+                            <controls:OscilloscopeControl x:Name="Scope3" Grid.Row="5" />
+                        </Grid>
+                    </TabItem>
                 </TabControl>
             </Border>
             

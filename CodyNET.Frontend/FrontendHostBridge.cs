@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using CodyNET.Common.Video;
 using CodyNET.Core.Cody;
 using CodyNET.Core.Devices;
+using CodyNET.Core.Devices.Audio;
 using Debugger = CodyNET.Core.Devices.Debugger;
 
 namespace CodyNET.Frontend;
@@ -16,7 +17,7 @@ public static class FrontendHostBridge
     public static Task<IScreenDevice> ScreenTask => screenSource.Task;
     public static Keyboard? Keyboard { get; private set; }
     public static Debugger? Debugger { get; private set; }
-    
+    public static SoundInterfaceDevice? Sound { get; set; }
     public static long InitialClockFrequency { get; private set; }
     public static bool DebugMode { get; set; }
 
@@ -52,7 +53,7 @@ public static class FrontendHostBridge
     {
         Keyboard = keyboard;
     }
-    
+
     public static void SetDebugger(Debugger debugger)
     {
         Debugger = debugger;
@@ -67,9 +68,9 @@ public static class FrontendHostBridge
     {
         return new TaskCompletionSource<IScreenDevice>(TaskCreationOptions.RunContinuationsAsynchronously);
     }
-    
+
     #region Frontend Bindings
-    
+
     public static void RegisterUart1SourceLoader(Action<FileInfo> loader)
     {
         loadUart1SourceAction = loader;
@@ -79,18 +80,18 @@ public static class FrontendHostBridge
     {
         loadUart1SourceAction?.Invoke(fileInfo);
     }
-    
+
     public static void RegisterClockFrequencySetter(Action<long> setter, long initialFrequencyHz)
     {
         setClockFrequencyAction = setter;
         InitialClockFrequency = initialFrequencyHz;
     }
-    
+
     public static void SetClockFrequency(long frequencyHz)
     {
         setClockFrequencyAction?.Invoke(frequencyHz);
     }
-    
+
     public static void RegisterRunStateAction(Action<int> setter)
     {
         setRunStateAction = setter;
@@ -115,7 +116,7 @@ public static class FrontendHostBridge
     {
         getRegisterSnapshotFunc = provider;
     }
-    
+
     public static void RegisterStatusSnapshotProvider(Func<CodyStatusSnapshot> provider)
     {
         getStatusSnapshotFunc = provider;
@@ -125,7 +126,7 @@ public static class FrontendHostBridge
     {
         return getRegisterSnapshotFunc?.Invoke();
     }
-    
+
     public static CodyStatusSnapshot? GetStatusSnapshot()
     {
         return getStatusSnapshotFunc?.Invoke();

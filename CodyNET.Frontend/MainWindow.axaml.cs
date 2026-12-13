@@ -40,13 +40,14 @@ public partial class MainWindow : Window
     private ScreenControl? screen;
     private DispatcherTimer? registerRefreshTimer;
     private DispatcherTimer? footerRefreshTimer;
+    private DispatcherTimer? scopeRefreshTimer;
     private const int MemoryViewBytesPerRow = 8;
     private const int MemoryViewRowCount = 32;
     private ushort _memoryViewStartAddress;
     private readonly System.Text.StringBuilder _memoryDumpBuilder = new();
     private string? _loadedAssemblyPath;
     private static readonly long[] ClockStepFrequencies = [100_000, 500_000, 1_000_000, 2_000_000, 5_000_000, 10_000_000, -1];
-    private static readonly string[] ClockStepLabels    = ["100 kHz", "500 kHz", "1 MHz", "2 MHz", "5 MHz", "10 MHz", "∞"];
+    private static readonly string[] ClockStepLabels = ["100 kHz", "500 kHz", "1 MHz", "2 MHz", "5 MHz", "10 MHz", "∞"];
 
     private bool _isAssemblyDirty;
     private bool _suppressCodeEditorEvents;
@@ -119,6 +120,7 @@ public partial class MainWindow : Window
         SyncInitialClockFrequency();
         registerRefreshTimer?.Start();
         footerRefreshTimer?.Start();
+        scopeRefreshTimer?.Start();
     }
 
     private void SyncInitialClockFrequency()
@@ -166,6 +168,26 @@ public partial class MainWindow : Window
             RefreshMemoryView();
         };
         footerRefreshTimer.Tick += (_, _) => RefreshFooter();
+
+        scopeRefreshTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(33) }; // about 30Hz
+        scopeRefreshTimer.Tick += (_, _) =>
+        {
+            if (Scope1.Samples == null)
+            {
+                Scope1.Samples = FrontendHostBridge.Sound?.ScopeSamples[0];
+            }
+            if (Scope2.Samples == null)
+            {
+                Scope2.Samples = FrontendHostBridge.Sound?.ScopeSamples[1];
+            }
+            if (Scope3.Samples == null)
+            {
+                Scope3.Samples = FrontendHostBridge.Sound?.ScopeSamples[2];
+            }
+            Scope1.InvalidateVisual();
+            Scope2.InvalidateVisual();
+            Scope3.InvalidateVisual();
+        };
     }
 
     private void RefreshMemoryView()
@@ -831,7 +853,7 @@ public partial class MainWindow : Window
     {
         if (line - 1 >= _codeLines.Count)
             return "ERROR";
-        return _codeLines[line-1];
+        return _codeLines[line - 1];
     }
 
     private void AddBreakpointRow(int line)
@@ -1000,7 +1022,7 @@ public partial class MainWindow : Window
 
         var codeLinesProcessed = new List<string>();
         var breakpointLines = new List<int>();
-        for(int i = 0; i < _codeLines.Count; i++)
+        for (int i = 0; i < _codeLines.Count; i++)
         {
             var line = _codeLines[i];
             if (line.Contains("DBP", StringComparison.OrdinalIgnoreCase))
@@ -1081,7 +1103,7 @@ public partial class MainWindow : Window
         for (int i = 0; i < editorLines.Count; i++)
         {
             var lineNumber = i + 1;
-            var lineText   = editorLines[i];
+            var lineText = editorLines[i];
 
             if (_codeEditorBreakpointLines.TryGetValue(lineNumber, out var enabled) && enabled)
             {
