@@ -367,6 +367,14 @@
                             </Border>
                         </Grid>
                     </TabItem>
+                    <TabItem>
+                        <TabItem.Header>
+                            <Border Classes="panel-header">
+                                <TextBlock Classes="panel-header-text" Text="Voices" />
+                            </Border>
+                        </TabItem.Header>
+                        <controls:OscilloscopeControl x:Name="Scope1" Height="150" Margin="10" />
+                    </TabItem>
                 </TabControl>
             </Border>
             
