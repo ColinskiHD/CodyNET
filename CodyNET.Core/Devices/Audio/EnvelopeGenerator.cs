@@ -17,28 +17,27 @@ public class EnvelopeGenerator
     public bool BugCompatibleSustain { get; init; } = false;
     public void Step(ushort attack, ushort decay, ushort sustain, ushort release, bool gate)
     {
-        if (gate & _adsrState == ADSRState.Release)
-        {
-            _adsrState = ADSRState.Attack;
-        }
-        if (gate)
-        {
-            switch (_adsrState)
-            {
-                case ADSRState.Attack:
-                    Amplitude = Attack(Amplitude, attack);
-                    break;
-                case ADSRState.Decay:
-                    Amplitude = Decay(Amplitude, decay, sustain);
-                    break;
-            }
-        }
-        else
+        if (!gate)
         {
             Amplitude = Release(Amplitude, release);
             _adsrState = ADSRState.Release;
+            return;
         }
-        return;
+
+        if (_adsrState == ADSRState.Release)
+        {
+            _adsrState = ADSRState.Attack;
+        }
+
+        switch (_adsrState)
+        {
+            case ADSRState.Attack:
+                Amplitude = Attack(Amplitude, attack);
+                break;
+            case ADSRState.Decay:
+                Amplitude = Decay(Amplitude, decay, sustain);
+                break;
+        }
     }
     private int Attack(int amplitude, int attack)
     {
