@@ -1,14 +1,18 @@
 namespace CodyNET.Core.Devices.Audio;
-
+/// <summary>
+/// Generates the raw waveform of a voice at a given frequency.
+/// </summary>
 public class Oscillator
 {
     public ushort Phase { get; private set; }
+    // Set when the phase wraps around, needed for sync
     public bool Overflowed { get; private set; }
     public ushort Wave { get; private set; }
     private const ushort MASK_16 = 0xFFFF;
     private const ushort PHASEBIT_NOISE = 0x4000;// Phase accumulator bit to check when generating noise values
     public void Step(ushort frequency, Waveform waveform, ushort noise, ushort pwm = 0)
     {
+        // Cody approximates freq * 4000 / 16000
         int freq_coefficient = frequency >> 2;
         int temp_phase = Phase + freq_coefficient;
         Overflowed = temp_phase > 0xFFFF;
@@ -29,6 +33,7 @@ public class Oscillator
             default:
                 break;
         }
+        // Cast keeps only the lower 16 bits, so the overflow wraps around.
         Phase = (ushort)temp_phase;
     }
 
@@ -36,6 +41,8 @@ public class Oscillator
     {
         return Phase;
     }
+    // Phase is doubled to cover the full range in half a period,
+    // in the second half it is inverted so the wave falls again
     private static ushort Triangle(ushort Phase)
     {
         bool bit_15 = (Phase & 0x8000) != 0;
@@ -46,7 +53,7 @@ public class Oscillator
         }
         return wave;
     }
-
+    // 12-bit pulse width shifted to 16 bits, high while the phase is below pwm
     private static ushort Pulse(ushort Phase, ushort pwm)
     {
         pwm = (ushort)(pwm << 4);
@@ -58,7 +65,8 @@ public class Oscillator
         }
         return wave;
     }
-
+    // Keeps the last value and only takes a new one from the NoiseGenerator
+    // when bit 14 of the phase changes
     private static ushort Noise(ushort Phase, ushort noise, int temp_phase, ushort lastWave)
     {
         ushort wave = lastWave;

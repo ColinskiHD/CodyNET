@@ -28,6 +28,9 @@ using CodyNET.Core.Interfaces;
 namespace CodyNET.Core.Devices.Audio;
 
 
+/// <summary>
+/// Collects samples in blocks of 256 and passes them to an SDL audio stream.
+/// </summary>
 public class SDLAudioOutput : IAudioOutput
 {
     private const int SampleRate = 16000;
@@ -35,6 +38,7 @@ public class SDLAudioOutput : IAudioOutput
     private readonly short[] _buffer = new short[256];
     private readonly byte[] _bytes = new byte[256 * sizeof(short)];
     private int _count;
+    // At most 250 ms of audio may be queued, otherwise the sound lags behind the emulation
     private const int MaxBytesQueued = SampleRate * sizeof(short) / 4;
 
     public SDLAudioOutput()
@@ -45,7 +49,7 @@ public class SDLAudioOutput : IAudioOutput
         }
         Configure();
     }
-
+    // Mono, 16-bit signed samples at 16 kHz on the default playback device
     private void Configure()
     {
         var spec = new SDL.AudioSpec
@@ -68,21 +72,12 @@ public class SDLAudioOutput : IAudioOutput
         if (_count < _buffer.Length)
             return;
         _count = 0;
+        // Drop the block if too much is already queued
         if (SDL.GetAudioStreamQueued(_stream) > MaxBytesQueued)
         {
             return;
         }
-        Buffer.BlockCopy(_buffer, 0, _bytes, 0, _bytes.Length);//converts short array to byte array
+        Buffer.BlockCopy(_buffer, 0, _bytes, 0, _bytes.Length); // Converts short array to byte array
         SDL.PutAudioStreamData(_stream, _bytes, _bytes.Length);
-    }
-
-    private void Cleanup()//TODO: figure out if and from where this funcion should be called
-    {
-        if (_stream == IntPtr.Zero)
-        {
-            return;
-        }
-        SDL.DestroyAudioStream(_stream);
-        _stream = IntPtr.Zero;
     }
 }
